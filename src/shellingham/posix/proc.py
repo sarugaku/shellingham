@@ -13,7 +13,8 @@ BSD_STAT_PPID = 2
 # See https://docs.kernel.org/filesystems/proc.html
 LINUX_STAT_PPID = 3
 
-STAT_PATTERN = re.compile(r"\(.+\)|\S+")
+# Linux comm can contain newlines inside the parentheses in /proc/<pid>/stat.
+STAT_PATTERN = re.compile(r"\(.+\)|\S+", re.DOTALL)
 
 
 def detect_proc():

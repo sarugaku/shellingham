@@ -83,3 +83,10 @@ def test_get_shell(mocker, environ, mapping, result):
     environ.patch(SHELL="==MOCKED=LOGIN=SHELL==/bash")
     mocker.patch.object(posix, "_iter_process_parents", return_value=mapping)
     assert posix.get_shell(pid=77061) == result
+
+
+def test_get_linux_ppid_with_newline_in_process_name(mocker):
+    stat = "100 (worker)\nthread) S 42 100 100\n"
+    mocker.patch.object(posix.proc, "_use_bsd_stat_format", return_value=False)
+    mocker.patch.object(posix.proc.io, "open", mocker.mock_open(read_data=stat))
+    assert posix.proc._get_ppid("100", "stat") == "42"
