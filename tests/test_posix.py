@@ -83,3 +83,27 @@ def test_get_shell(mocker, environ, mapping, result):
     environ.patch(SHELL="==MOCKED=LOGIN=SHELL==/bash")
     mocker.patch.object(posix, "_iter_process_parents", return_value=mapping)
     assert posix.get_shell(pid=77061) == result
+
+
+@pytest.mark.parametrize('args, result', [
+    (("busybox", "sh"), ("sh", "busybox")),
+    (("/bin/busybox", "ash"), ("ash", "/bin/busybox")),
+    (("busybox", "sh", "-c", "python -c 'import shellingham'"), ("sh", "busybox")),
+])
+def test_get_shell_busybox_applet(mocker, args, result):
+    # sarugaku/shellingham#104
+    mapping = [
+        Process(args=("python",), pid="2", ppid="1"),
+        Process(args=args, pid="1", ppid="0"),
+    ]
+    mocker.patch.object(posix, "_iter_process_parents", return_value=mapping)
+    assert posix.get_shell(pid=2) == result
+
+
+def test_get_shell_busybox_non_shell_applet(mocker):
+    mapping = [
+        Process(args=("busybox", "ls"), pid="2", ppid="1"),
+        Process(args=("bash",), pid="1", ppid="0"),
+    ]
+    mocker.patch.object(posix, "_iter_process_parents", return_value=mapping)
+    assert posix.get_shell(pid=2) == ("bash", "bash")
