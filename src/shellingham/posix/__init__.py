@@ -94,6 +94,10 @@ def _get_shell(cmd, *args):
         cmd = args[0]
         args = args[1:]
         name = os.path.basename(cmd).lower()
+    if name == "busybox" and args:  # Multi-call binary: "busybox ash".
+        applet = os.path.basename(args[0]).lower()
+        if applet in SHELL_NAMES:
+            return (applet, cmd)
     if name in SHELL_NAMES:  # Command looks like a shell.
         return (name, cmd)
     shell = _get_interpreter_shell(name, args)
